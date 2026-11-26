@@ -210,6 +210,8 @@ struct Sound_wav sound_zoomout;
 struct Sound_wav sound_screenshot;
 struct Sound_wav sound_rain;
 
+struct Sound_wav sound_killed_enemy;
+
 void sound_volume(float vol) {
 #ifdef USE_SOUND
         if(sound_enabled)
@@ -852,5 +854,7 @@ void sound_init() {
         sound_load(&sound_screenshot, "wav/screenshot.wav", 0.1F, 1024.0F);
 
         sound_load(&sound_rain, "wav/weather_rain.wav", 0.1F, 48.0F);
+
+        sound_load(&sound_killed_enemy, "wav/killedenemy.wav", 0.1F, 1024.0F);
 #endif
 }

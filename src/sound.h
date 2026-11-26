@@ -116,6 +116,8 @@ extern struct Sound_wav sound_zoomout;
 extern struct Sound_wav sound_screenshot;
 extern struct Sound_wav sound_rain;
 
+extern struct Sound_wav sound_killed_enemy;
+
 void sound_rain_start(void);
 void sound_rain_stop(void);
 void sound_rain_update(float dt);
