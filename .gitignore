@@ -1,0 +1,6 @@
+build
+build-mingw
+glew-install
+glfw-install
+libdeflate-install
+build-log.txt
