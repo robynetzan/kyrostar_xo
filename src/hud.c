@@ -2127,13 +2127,19 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
                         sprintf(line, "Deaths: %s", num_buf);
                         hud_font_render_outlined(x, y + h * 3, h, line, 1.F);
 
+                        int deaths = (player_stats_deaths == 0 ? 1 : player_stats_deaths);
+                        char ratio[32];
+                        snprintf(ratio, sizeof(ratio), "%.2f", (float)player_stats_kills / deaths);
+                        sprintf(line, "K/D ratio: %s", ratio);
+                        hud_font_render_outlined(x, y + h * 4, h, line, 1.F);
+
                         format_comma(num_buf, (int)player_stats_distance);
                         sprintf(line, "Distance Traveled: %s blocks", num_buf);
-                        hud_font_render_outlined(x, y + h * 4, h, line, 1.F);
+                        hud_font_render_outlined(x, y + h * 5, h, line, 1.F);
 
                         format_comma(num_buf, player_stats_jumps);
                         sprintf(line, "Jumps: %s", num_buf);
-                        hud_font_render_outlined(x, y + h * 5, h, line, 1.F);
+                        hud_font_render_outlined(x, y + h * 6, h, line, 1.F);
 
                         font_select(FONT_FIXEDSYS);
                 }
