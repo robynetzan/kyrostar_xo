@@ -492,9 +492,11 @@ static void sound_createEx(enum sound_space option, struct Sound_wav* w, float x
 
         alSourcef(s.openal_handle, AL_PITCH, pitch);
         alSourcef(s.openal_handle, AL_GAIN, gain);
-        alSourcef(s.openal_handle, AL_REFERENCE_DISTANCE, s.local ? 0.0F : 15.0F);
-        alSourcef(s.openal_handle, AL_MAX_DISTANCE, s.local ? 2048.0F : 1e10F);
-        alSourcef(s.openal_handle, AL_ROLLOFF_FACTOR, s.local ? 0.0F : 1.0F);
+        alSourcef(s.openal_handle, AL_REFERENCE_DISTANCE, s.local ? 0.0F : w->min * SOUND_SCALE);
+        alSourcef(s.openal_handle, AL_MAX_DISTANCE, s.local ? 2048.0F : w->max * SOUND_SCALE);
+
+        //alSourcef(s.openal_handle, AL_ROLLOFF_FACTOR, s.local ? 0.0F : 1.0F);
+
         alSource3f(s.openal_handle, AL_POSITION, s.local ? 0.0F : x * SOUND_SCALE, s.local ? 0.0F : y * SOUND_SCALE,
                            s.local ? 0.0F : z * SOUND_SCALE);
         alSource3f(s.openal_handle, AL_VELOCITY, s.local ? 0.0F : vx * SOUND_SCALE, s.local ? 0.0F : vy * SOUND_SCALE,
@@ -503,18 +505,20 @@ static void sound_createEx(enum sound_space option, struct Sound_wav* w, float x
         alSourcei(s.openal_handle, AL_LOOPING, AL_FALSE);
         alSourcei(s.openal_handle, AL_BUFFER, w->openal_buffer);
 
+        /*
         if(efx_ok && !s.local) {
-                /* world sources feed the room reverb + get an occlusion filter */
+                // world sources feed the room reverb + get an occlusion filter
                 alSource3i(s.openal_handle, AL_AUXILIARY_SEND_FILTER, fx_slot, 0, 0);
                 alSourcef(s.openal_handle, AL_AIR_ABSORPTION_FACTOR, 1.0F);
                 p_alGenFilters(1, &s.filter);
                 p_alFilteri(s.filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
-                /* first occlusion answer immediately, so shots behind walls
-                 * never pop at full brightness for a frame */
+                // first occlusion answer immediately, so shots behind walls
+                // never pop at full brightness for a frame 
                 s.occl = sound_occlusion_probe(x, y, z);
                 struct Sound_source* sp = &s;
                 sound_apply_occlusion(sp);
         }
+        */
 
         alSourcePlay(s.openal_handle);
 
@@ -769,7 +773,7 @@ void sound_init() {
          * level + spectral cues), not loudness-only panning. OpenAL Soft
          * honours this; other implementations ignore unknown attrs. */
         int attrs[] = {ALC_HRTF_SOFT, ALC_TRUE, 0};
-        ALCcontext* context = alcCreateContext(device, attrs);
+        ALCcontext* context = alcCreateContext(device, NULL);
         if(!context)
                 context = alcCreateContext(device, NULL); /* picky driver fallback */
         if(!alcMakeContextCurrent(context)) {
@@ -784,8 +788,7 @@ void sound_init() {
                 log_info("HRTF: %s", hrtf ? "on" : "off (stereo panning fallback)");
         }
 
-        alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
-        alDopplerFactor(0.3F); /* subtle; full doppler sounds cartoonish at AoS speeds */
+        alDistanceModel(AL_LINEAR_DISTANCE_CLAMPED);
 
         sound_efx_init(device);
 

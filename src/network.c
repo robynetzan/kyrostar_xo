@@ -290,7 +290,7 @@ void read_PacketBlockAction(void* data, int len) {
 
 void read_PacketBlockLine(void* data, int len) {
         if(len < (int)sizeof(struct PacketBlockLine)) {
-                log_warn("Short PacketBlockLine: %d < %zu", len, sizeof(struct PacketBlockLine));
+                log_warn("Short  PacketBlockLine: %d < %zu", len, sizeof(struct PacketBlockLine));
                 return;
         }
         struct PacketBlockLine* p = (struct PacketBlockLine*)data;
