@@ -1448,32 +1448,29 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
         hud_active->render_localplayer = players[local_player_id].team != TEAM_SPECTATOR
                 && (screen_current == SCREEN_NONE || camera_mode != CAMERAMODE_FPS);
 
-        if(settings.player_stats) {
-                if(!network_connected || !network_logged_in
-                   || players[local_player_id].team == TEAM_SPECTATOR) {
-                        player_stats_reset();
-                        player_stats_last_x = players[local_player_id].pos.x;
-                        player_stats_last_y = players[local_player_id].pos.y;
-                        player_stats_last_z = players[local_player_id].pos.z;
-                } else {
-                        float dx = players[local_player_id].pos.x - player_stats_last_x;
-                        float dy = players[local_player_id].pos.y - player_stats_last_y;
-                        float dz = players[local_player_id].pos.z - player_stats_last_z;
-                        float dist = sqrt(dx*dx + dy*dy + dz*dz);
-                        if(dist < 10.0F) {
-                                player_stats_distance += dist;
-                        }
-                        player_stats_last_x = players[local_player_id].pos.x;
-                        player_stats_last_y = players[local_player_id].pos.y;
-                        player_stats_last_z = players[local_player_id].pos.z;
+        if(!network_connected || !network_logged_in) {
+                player_stats_reset();
+                player_stats_last_x = players[local_player_id].pos.x;
+                player_stats_last_y = players[local_player_id].pos.y;
+                player_stats_last_z = players[local_player_id].pos.z;
+        } else {
+                float dx = players[local_player_id].pos.x - player_stats_last_x;
+                float dy = players[local_player_id].pos.y - player_stats_last_y;
+                float dz = players[local_player_id].pos.z - player_stats_last_z;
+                float dist = sqrt(dx*dx + dy*dy + dz*dz);
+                if(dist < 10.0F) {
+                        player_stats_distance += dist;
                 }
-                float now = window_time();
-                float dt = now - particle_stats_last_time;
-                if(dt >= 0.5F) {
-                        particle_stats_created_per_second = (particle_stats_total_created - particle_stats_last_total) / dt;
-                        particle_stats_last_total = particle_stats_total_created;
-                        particle_stats_last_time = now;
-                }
+                player_stats_last_x = players[local_player_id].pos.x;
+                player_stats_last_y = players[local_player_id].pos.y;
+                player_stats_last_z = players[local_player_id].pos.z;
+        }
+        float now = window_time();
+        float dt = now - particle_stats_last_time;
+        if(dt >= 0.5F) {
+                particle_stats_created_per_second = (particle_stats_total_created - particle_stats_last_total) / dt;
+                particle_stats_last_total = particle_stats_total_created;
+                particle_stats_last_time = now;
         }
 
         if(cameracontroller_yclamp) {
@@ -3125,6 +3122,7 @@ static const char* hud_ingame_completeword(const char* s) {
         candidates[candidates_cnt++] = (struct autocomplete_type) {"/time", 0};
         candidates[candidates_cnt++] = (struct autocomplete_type) {"/admin", 0};
         candidates[candidates_cnt++] = (struct autocomplete_type) {"/ping", 0};
+        candidates[candidates_cnt++] = (struct autocomplete_type) {"/accuracy", 0};
 
         // valuate all strings
         for(int k = 0; k < candidates_cnt; k++) {
@@ -5243,7 +5241,8 @@ static int setting_in_category(struct config_setting* a, int cat) {
                                 && strcmp(a->category, "HUD/UI Settings") != 0
                                 && strcmp(a->category, "Chat Settings") != 0
                                 && strcmp(a->category, "Recording & Replay") != 0
-                                && strcmp(a->category, "Visual Effects") != 0;
+                                && strcmp(a->category, "Visual Effects") != 0
+                                && strcmp(a->category, "Audio") != 0;
                 case 1: return strcmp(a->category, "Weapon Settings") == 0;
                 case 2: return strcmp(a->category, "Weather") == 0;
                 case 3: return strcmp(a->category, "Spectator Mode Settings") == 0;
@@ -5251,6 +5250,7 @@ static int setting_in_category(struct config_setting* a, int cat) {
                 case 5: return strcmp(a->category, "HUD/UI Settings") == 0;
                 case 6: return strcmp(a->category, "Chat Settings") == 0;
                 case 7: return strcmp(a->category, "Visual Effects") == 0;
+                case 8: return strcmp(a->category, "Audio") == 0;
                 default: return 0;
         }
 }
@@ -5297,6 +5297,7 @@ static void hud_settings_render(mu_Context* ctx, float scalex, float scaley) {
                         "HUD/UI",
                         "Chat",
                         "Visual Effects",
+                        "Audio"
                 };
                 int cat_count = sizeof(cat_names) / sizeof(cat_names[0]);
 

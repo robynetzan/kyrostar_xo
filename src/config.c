@@ -985,6 +985,7 @@ void config_reload() {
                                  .min = 0,
                                  .max = 10,
                                  .name = "Volume",
+                                 .category = "Audio",
                          });
         list_add(&config_settings,
                          &(struct config_setting) {
@@ -994,6 +995,7 @@ void config_reload() {
                                  .max = 1,
                                  .name = "Katy Ding",
                                  .help = "Plays a ding sound when you kill an enemy",
+                                 .category = "Audio",
                          });
 #ifdef USE_RPC
         list_add(&config_settings,

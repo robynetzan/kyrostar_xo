@@ -272,7 +272,7 @@ void read_PacketBlockAction(void* data, int len) {
                         break;
                 case ACTION_BUILD:
                         if(p->player_id < PLAYERS_MAX) {
-                                if(settings.player_stats && p->player_id == local_player_id) {
+                                if(p->player_id == local_player_id) {
                                         player_stats_blocks_placed++;
                                 }
                                 bool play_sound = map_isair(p->x, 63 - p->z, p->y);
@@ -297,7 +297,7 @@ void read_PacketBlockLine(void* data, int len) {
         if(p->player_id >= PLAYERS_MAX) {
                 return;
         }
-        if(settings.player_stats && p->player_id == local_player_id) {
+        if(p->player_id == local_player_id) {
                 if(p->sx == p->ex && p->sy == p->ey && p->sz == p->ez) {
                         player_stats_blocks_placed++;
                 } else {
@@ -858,16 +858,14 @@ void read_PacketKillAction(void* data, int len) {
                                 sound_create(SOUND_LOCAL, &sound_kill, 0.0F, 0.0F, 0.0F);
                 }
 
-                if(settings.player_stats) {
-                        if(p->killer_id == local_player_id) {
-                                player_stats_kills++;
-                                if(p->kill_type == KILLTYPE_HEADSHOT) {
-                                        player_stats_headshots++;
-                                }
+                if(p->killer_id == local_player_id) {
+                        player_stats_kills++;
+                        if(p->kill_type == KILLTYPE_HEADSHOT) {
+                                player_stats_headshots++;
                         }
-                        if(p->player_id == local_player_id) {
-                                player_stats_deaths++;
-                        }
+                }
+                if(p->player_id == local_player_id) {
+                        player_stats_deaths++;
                 }
 
                 char* gun_name[3] = {"Rifle", "SMG", "Shotgun"};
