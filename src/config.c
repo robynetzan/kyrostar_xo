@@ -404,6 +404,7 @@ void config_save() {
         config_seti("client", "replay_save_hotkey", settings.replay_save_hotkey);
         config_sets("client", "audio_monitor_source", settings.audio_monitor_source);
         config_sets("client", "ui_language", settings.ui_language);
+        config_seti("client", "katy_ding", settings.katy_ding);
 
         config_sets("meta", "backend", CONFIG_BACKEND);
 
@@ -581,6 +582,7 @@ IMPORT_SETTING(settings.camera_movement, camera_movement, atoi(value));
                 IMPORT_SETTING(settings.replay_save_hotkey, replay_save_hotkey, atoi(value));
                 IMPORT_SETTING_STR(settings.audio_monitor_source, audio_monitor_source);
                 IMPORT_SETTING_STR(settings.ui_language, ui_language);
+                IMPORT_SETTING(settings.katy_ding, katy_ding, atoi(value));
         }
         if(!strcmp(section, "meta")) {
                 if(!strcmp(name, "backend")) {
@@ -983,6 +985,15 @@ void config_reload() {
                                  .min = 0,
                                  .max = 10,
                                  .name = "Volume",
+                         });
+        list_add(&config_settings,
+                         &(struct config_setting) {
+                                 .value = &settings_tmp.katy_ding,
+                                 .type = CONFIG_TYPE_INT,
+                                 .min = 0,
+                                 .max = 1,
+                                 .name = "Katy Ding",
+                                 .help = "Plays a ding sound when you kill an enemy",
                          });
 #ifdef USE_RPC
         list_add(&config_settings,

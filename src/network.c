@@ -897,7 +897,7 @@ void read_PacketKillAction(void* data, int len) {
                 }
                 if(p->killer_id == local_player_id || p->player_id == local_player_id) {
                         chat_add(1, 0x0000FF, m);
-                        if (p->player_id != local_player_id) {
+                        if (p->player_id != local_player_id && settings.katy_ding) {
                                 sound_create(SOUND_LOCAL, &sound_killed_enemy, 0.0F, 0.0F, 0.0F);
                         }
                 } else {

@@ -385,10 +385,10 @@ void window_swapping(int value) {
 void window_title(char* suffix) {
 	if(suffix) {
 		char title[128];
-		snprintf(title, sizeof(title) - 1, "KyroSpades %s - %s", GIT_COMMIT_HASH, suffix);
+		snprintf(title, sizeof(title) - 1, "Kyrostar_XO %s - %s", GIT_COMMIT_HASH, suffix);
 		glfwSetWindowTitle(hud_window->impl, title);
 	} else {
-		glfwSetWindowTitle(hud_window->impl, "KyroSpades " GIT_COMMIT_HASH);
+		glfwSetWindowTitle(hud_window->impl, "Kyrostar_XO " GIT_COMMIT_HASH);
 	}
 }
 
@@ -454,7 +454,7 @@ void window_init() {
 	   The SDL backend below already worked this way: it creates a windowed window
 	   and only ever asks for SDL_WINDOW_FULLSCREEN_DESKTOP. */
 	hud_window->impl
-		= glfwCreateWindow(settings.window_width, settings.window_height, "KyroSpades " KYROSPADES_VERSION,
+		= glfwCreateWindow(settings.window_width, settings.window_height, "Kyrostar_XO " KYROSPADES_VERSION,
 						   NULL, NULL);
 	if(!hud_window->impl) {
 		log_fatal("Could not open window");
