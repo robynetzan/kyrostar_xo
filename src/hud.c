@@ -109,8 +109,8 @@ static int is_inside(double mx, double my, int x, int y, int w, int h) {
 #define PALETTE_CELLS 8
 static inline float palette_cell(void)   { return settings.window_height * 0.024F; }
 static inline float palette_size(void)   { return palette_cell() * PALETTE_CELLS; }
-static inline float palette_left(void)   { return (settings.window_width - palette_size()) * 0.5F; }
-static inline float palette_bottom(void) { return settings.window_height * 0.045F; }   /* GL y, clears home indicator */
+static inline float palette_left(void)   { return settings.window_width - palette_size() - settings.window_width * 0.025F; }
+static inline float palette_bottom(void) { return (settings.window_height - palette_size()) * 0.5F; }   /* GL y, clears home indicator */
 static inline float palette_top(void)    { return palette_bottom() + palette_size(); } /* GL y of grid top */
 
 /* Map a touch point (screen coords, y DOWN) to a grid cell, clamping to

@@ -405,6 +405,7 @@ void config_save() {
         config_sets("client", "audio_monitor_source", settings.audio_monitor_source);
         config_sets("client", "ui_language", settings.ui_language);
         config_seti("client", "katy_ding", settings.katy_ding);
+        config_seti("client", "chat_debug_logging", settings.chat_debug_logging);
 
         config_sets("meta", "backend", CONFIG_BACKEND);
 
@@ -583,6 +584,7 @@ IMPORT_SETTING(settings.camera_movement, camera_movement, atoi(value));
                 IMPORT_SETTING_STR(settings.audio_monitor_source, audio_monitor_source);
                 IMPORT_SETTING_STR(settings.ui_language, ui_language);
                 IMPORT_SETTING(settings.katy_ding, katy_ding, atoi(value));
+                IMPORT_SETTING(settings.chat_debug_logging, chat_debug_logging, atoi(value));
         }
         if(!strcmp(section, "meta")) {
                 if(!strcmp(name, "backend")) {
@@ -996,6 +998,16 @@ void config_reload() {
                                  .name = "Katy Ding",
                                  .help = "Plays a ding sound when you kill an enemy",
                                  .category = "Audio",
+                         });
+        list_add(&config_settings,
+                         &(struct config_setting) {
+                                 .value = &settings_tmp.chat_debug_logging,
+                                 .type = CONFIG_TYPE_INT,
+                                 .min = 0,
+                                 .max = 1,
+                                 .name = "Chat debug logging",
+                                 .help = "Logs chat message packet data",
+                                 .category = "Chat Settings",
                          });
 #ifdef USE_RPC
         list_add(&config_settings,
@@ -2064,5 +2076,6 @@ void config_reload() {
                                  .help = "PulseAudio monitor source for system audio capture",
                                  .category = "Video Record/Replay",
                          });
+
 
 }

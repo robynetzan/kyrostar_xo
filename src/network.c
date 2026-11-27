@@ -157,6 +157,18 @@ void read_PacketChatMessage(void* data, int len) {
         struct PacketChatMessage* p = (struct PacketChatMessage*)data;
         char n[32] = {0};
         char m[256];
+
+        if(settings.chat_debug_logging) {
+                char debug[512];
+                int offset = 0;
+
+                offset += snprintf(debug + offset, sizeof(debug) - offset,
+                    "[PACKET DEBUG] Length: %d | Player ID: %d | Chat Type: %d\n",
+                    len, p->player_id, p->chat_type);
+
+                chat_add(0, rgb(255, 0, 255), debug);
+        }
+
         switch(p->chat_type) {
                 case CHAT_ERROR: sound_create(SOUND_LOCAL, &sound_beep2, 0.0F, 0.0F, 0.0F);
                 case CHAT_BIG: chat_showpopup(p->message, 5.0F, rgb(255, 0, 0)); return;
@@ -198,7 +210,8 @@ void read_PacketChatMessage(void* data, int len) {
                                         sprintf(m, "[Team] %c%s\6: ", color, n);
                                 }
                         } else {
-                                m[0] = 0;
+                                m[0] = '\5';
+                                m[1] = '\0';
                         }
                         break;
         }
@@ -212,8 +225,14 @@ void read_PacketChatMessage(void* data, int len) {
 
         unsigned int color;
         switch(p->chat_type) {
+                case CHAT_SYSTEM:
+                        color = rgb(0, 255, 0);
                 case CHAT_ALL:
                 case CHAT_TEAM:
+                        if(p->player_id == 35) {
+                                color = rgb(0, 255, 0);
+                                break;
+                        }
                         switch(players[p->player_id].connected ? players[p->player_id].team : players[local_player_id].team) {
                                 case TEAM_1: color = rgb(gamestate.team_1.red, gamestate.team_1.green, gamestate.team_1.blue); break;
                                 case TEAM_2: color = rgb(gamestate.team_2.red, gamestate.team_2.green, gamestate.team_2.blue); break;
