@@ -145,6 +145,7 @@ extern struct RENDER_OPTIONS {
         int replay_save_hotkey;
         int katy_ding;
         int chat_debug_logging;
+        int show_score;
         /* ── Network smoothing / movement-feel (all client-side, view-only) ── */
         int net_smooth_corrections;   /* blend server position corrections instead of hard-snapping */
         int net_fast_position;        /* report position every ~0.85-0.9 s instead of every 1.0 s */

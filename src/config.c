@@ -406,6 +406,7 @@ void config_save() {
         config_sets("client", "ui_language", settings.ui_language);
         config_seti("client", "katy_ding", settings.katy_ding);
         config_seti("client", "chat_debug_logging", settings.chat_debug_logging);
+        config_seti("client", "show_score", settings.show_score);
 
         config_sets("meta", "backend", CONFIG_BACKEND);
 
@@ -585,6 +586,7 @@ IMPORT_SETTING(settings.camera_movement, camera_movement, atoi(value));
                 IMPORT_SETTING_STR(settings.ui_language, ui_language);
                 IMPORT_SETTING(settings.katy_ding, katy_ding, atoi(value));
                 IMPORT_SETTING(settings.chat_debug_logging, chat_debug_logging, atoi(value));
+                IMPORT_SETTING(settings.show_score, show_score, atoi(value));
         }
         if(!strcmp(section, "meta")) {
                 if(!strcmp(name, "backend")) {
@@ -1647,6 +1649,16 @@ void config_reload() {
                                  .max = 1,
                                  .help = "Show live player count in the HUD",
                                  .name = "Show live player count",
+                                 .category = "HUD/UI Settings",
+                         });
+        list_add(&config_settings,
+                         &(struct config_setting) {
+                                 .value = &settings_tmp.show_score,
+                                 .type = CONFIG_TYPE_INT,
+                                 .min = 0,
+                                 .max = 1,
+                                 .help = "Show score in the HUD",
+                                 .name = "Show score",
                                  .category = "HUD/UI Settings",
                          });
         list_add(&config_settings,

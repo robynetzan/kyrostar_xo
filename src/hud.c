@@ -1605,7 +1605,7 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
                 // always-on in KyroSpades and cost a couple font/quad draws
                 // every single gameplay frame; keep the feature, but don't
                 // tax the BetterSpades-style fast HUD unless requested.
-                if(settings.show_live_player_count && network_connected && network_logged_in) {
+                if(settings.show_score && network_connected && network_logged_in) {
                         for(int i = 0; i < 2; i++) {
                                 struct Team team;
                                 float x_offset;
@@ -1644,7 +1644,7 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
                                 float score_width = font_length(16.F, score_str);
                                 float box_width = score_width + 20.F;
 
-                                glColor4f(0, 0, 0, 0.5F);
+                                glColor4f(0, 0, 0, 0.5F); // ???
                                 glEnable(GL_BLEND);
                                 glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
                                 glColor4f(r, g, b, 1.F);
@@ -2006,19 +2006,24 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
                                         break;
                                 }
                         }
+ 
+                        float padding = 8.F;
+                        float y_location = item_mini->height + padding;
+                        float y_step = item_mini->height + padding; // 32 -> height of texture; 8 -> spacing
+                        float font_size = 32.F;
 
-                        hud_texture_draw(item_mini, settings.window_width - texture_health.width - 8.F, item_mini->height + 8.F, texture_health.width, texture_health.height);
+                        hud_texture_draw(item_mini, settings.window_width - item_mini->width - padding, y_location, item_mini->width, item_mini->height);
                         /* The block icon stays tinted with the held block's
                            color, but the counter text must stay readable --
                            e.g. when you copy the ground's (dark) color, a
                            dark number would vanish against the HUD. */
                         if(players[local_id].held_item == TOOL_BLOCK)
                                 glColor3f(1.0F, 1.0F, 1.0F);
-                        hud_font_render(settings.window_width - texture_health.width - 12.F - font_length(30.F, item_mini_str), 37.F, 30.F, item_mini_str, 1.F);
+                        hud_font_render(settings.window_width - item_mini->width - padding - font_length(font_size, item_mini_str), y_location, font_size, item_mini_str, 1.F);
                         font_select(FONT_FIXEDSYS);
                         glColor3f(1.0F, 1.0F, 1.0F);
 
-                        float gmi_y = 54.F;
+                        y_location += y_step;
 
                         if(players[local_id].held_item == TOOL_BLOCK) {
                                 /* Border first, palette second: transparent padding reveals
@@ -2033,58 +2038,64 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
                         if(settings.show_live_player_count) {
                                 unsigned int team1_alive = 0;
                                 unsigned int team2_alive = 0;
+                                unsigned int team1_online = 0;
+                                unsigned int team2_online = 0;
+
                                 for(int k = 0; k < PLAYERS_MAX; k++) {
-                                        if(players[k].connected && players[k].alive) {
+                                        if(players[k].connected) {
                                                 if(players[k].team == TEAM_1) {
+                                                    team1_online++;
+                                                    if(players[k].alive)
                                                         team1_alive++;
                                                 } else if(players[k].team == TEAM_2) {
+                                                    team2_online++;
+                                                    if(players[k].alive)
                                                         team2_alive++;
                                                 }
                                         }
                                 }
 
-                                char count[4];
-                                sprintf(count, "%i", team1_alive);
+                                char count[16];
+                                snprintf(count, sizeof(count), "%02u/%02u", team1_alive, team1_online);
 
                                 font_select(FONT_FANTASY);
                                 glColor3ub(gamestate.team_1.red, gamestate.team_1.green, gamestate.team_1.blue);
                                 // helmet and text
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y + 32.F, 32.F, 16.F);
-                                glColor3ub(255, 255, 255);
-                                hud_font_render(settings.window_width - 8.F - 32.F - 30.F, gmi_y + 28.F, 30.F, count, .4F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location + 32.F, 32.F, 16.F);
+                                hud_font_render(settings.window_width - item_mini->width - padding - font_length(font_size, item_mini_str), y_location + font_size, font_size, count, .4F);
 
                                 // skin
                                 glColor3ub(222, 200, 141);
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y + 16.F, 32.F, 16.F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location + 16.F, 32.F, 16.F);
 
                                 // eyes
                                 glColor3ub(0, 0, 0);
-                                texture_draw_empty(settings.window_width - 8.F - 26.F, gmi_y + 16.F, 6.F, 6.F);
-                                texture_draw_empty(settings.window_width - 8.F - 11.F, gmi_y + 16.F, 6.F, 6.F);
+                                texture_draw_empty(settings.window_width - 8.F - 26.F, y_location + 16.F, 6.F, 6.F);
+                                texture_draw_empty(settings.window_width - 8.F - 11.F, y_location + 16.F, 6.F, 6.F);
                                 // shadow
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y, 32.F, 2.F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location, 32.F, 2.F);
 
                                 // team 2
-                                gmi_y += 40.F;
+                                y_location += y_step;
 
-                                sprintf(count, "%i", team2_alive);
+                                snprintf(count, sizeof(count), "%02u/%02u", team2_alive, team2_online);
+
                                 font_select(FONT_FANTASY);
                                 glColor3ub(gamestate.team_2.red, gamestate.team_2.green, gamestate.team_2.blue);
                                 // helmet and text
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y + 32.F, 32.F, 16.F);
-                                glColor3ub(255, 255, 255);
-                                hud_font_render(settings.window_width - 8.F - 32.F - 30.F, gmi_y + 28.F, 30.F, count, .4F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location + 32.F, 32.F, 16.F);
+                                hud_font_render(settings.window_width - item_mini->width - padding - font_length(font_size, item_mini_str), y_location + font_size, font_size, count, .4F);
 
                                 // skin
                                 glColor3ub(222, 200, 141);
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y + 16.F, 32.F, 16.F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location + 16.F, 32.F, 16.F);
 
                                 // eyes
                                 glColor3ub(0, 0, 0);
-                                texture_draw_empty(settings.window_width - 8.F - 26.F, gmi_y + 16.F, 6.F, 6.F);
-                                texture_draw_empty(settings.window_width - 8.F - 11.F, gmi_y + 16.F, 6.F, 6.F);
+                                texture_draw_empty(settings.window_width - 8.F - 26.F, y_location + 16.F, 6.F, 6.F);
+                                texture_draw_empty(settings.window_width - 8.F - 11.F, y_location + 16.F, 6.F, 6.F);
                                 // shadow
-                                texture_draw_empty(settings.window_width - 8.F - 32.F, gmi_y, 32.F, 2.F);
+                                texture_draw_empty(settings.window_width - 8.F - 32.F, y_location, 32.F, 2.F);
                         }
                 }
 
